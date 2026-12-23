@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(PULSE_Patient_Treatment_Scenario_Simulation_Engine VERSION 0.2.0 LANGUAGES CXX)
+project(PULSE_Patient_Treatment_Scenario_Simulation_Engine VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(pulse_core
     src/simulator.cpp
+    src/scenario_io.cpp
 )
 add_library(PULSE::core ALIAS pulse_core)
 
@@ -32,6 +33,9 @@ include(CTest)
 if(BUILD_TESTING)
     add_executable(pulse_tests tests/test_simulator.cpp)
     target_link_libraries(pulse_tests PRIVATE PULSE::core)
+    target_compile_definitions(pulse_tests PRIVATE
+        PULSE_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+    )
     if(MSVC)
         target_compile_options(pulse_tests PRIVATE /W4 /WX /permissive-)
     else()
@@ -43,6 +47,12 @@ if(BUILD_TESTING)
     add_test(NAME pulse_cli_version COMMAND pulse --version)
     add_test(NAME pulse_cli_demo COMMAND pulse demo --iterations 1000 --seed 42)
     add_test(NAME pulse_cli_demo_csv COMMAND pulse demo --iterations 1000 --seed 42 --format csv)
+    add_test(NAME pulse_cli_custom_scenario
+        COMMAND pulse demo --scenario "${CMAKE_CURRENT_SOURCE_DIR}/examples/synthetic_scenario.csv" --iterations 500)
+    add_test(NAME pulse_cli_custom_scenario_validate
+        COMMAND pulse validate --scenario "${CMAKE_CURRENT_SOURCE_DIR}/examples/synthetic_scenario.csv")
+    add_test(NAME pulse_cli_rejects_invalid_scenario
+        COMMAND pulse demo --scenario "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/invalid_header.csv")
     add_test(NAME pulse_cli_validate COMMAND pulse validate)
     add_test(NAME pulse_cli_rejects_zero_iterations COMMAND pulse demo --iterations 0)
     add_test(NAME pulse_cli_rejects_duplicate_seed COMMAND pulse demo --seed 1 --seed 2)
@@ -51,6 +61,7 @@ if(BUILD_TESTING)
         pulse_cli_rejects_zero_iterations
         pulse_cli_rejects_duplicate_seed
         pulse_cli_rejects_unknown_format
+        pulse_cli_rejects_invalid_scenario
         PROPERTIES WILL_FAIL TRUE
     )
 endif()
@@ -66,5 +77,22 @@ install(DIRECTORY include/ DESTINATION include)
 install(EXPORT pulseTargets
     FILE pulseTargets.cmake
     NAMESPACE PULSE::
+    DESTINATION lib/cmake/PULSE
+)
+
+include(CMakePackageConfigHelpers)
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PULSEConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/PULSEConfig.cmake"
+    INSTALL_DESTINATION lib/cmake/PULSE
+)
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/PULSEConfigVersion.cmake"
+    VERSION "${PROJECT_VERSION}"
+    COMPATIBILITY SameMajorVersion
+)
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/PULSEConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/PULSEConfigVersion.cmake"
     DESTINATION lib/cmake/PULSE
 )

@@ -6,33 +6,31 @@
 
 - Verified repository ownership and admin/push permissions for `ATULPANDEYIITR`.
 - Created `backup-before-agent` at the original commit `6dd968ef617f7220f69f946da3f5ad9d1388ddf3`.
-- Reviewed the starter README, CMake configuration, C++ and Python entry points, `.gitignore`, commit history, branches, issues, and pull requests. No issues or pull requests existed.
-- Baseline: CMake configure/build and the starter C++ executable succeeded; the Python stub ran; there were no tests or CI workflows.
-- Implemented a C++17 synthetic simulation library and CLI, input validation, seeded simulation, bounded output, summary statistics, and seven unit-test groups.
-- Removed the unused Python starter entry point and expanded CMake/CTest.
-- Added README, PLAN, CHANGELOG, SECURITY, PROGRESS, and `.env.example`; updated `.gitignore`.
-- Added GitHub Actions for Ubuntu and Windows and updated `actions/checkout` to the current v7 major line.
-- Applied three direct commits to `main`:
-  - `a7041ec` — `feat: implement synthetic scenario simulation engine`
-  - `a02daba` — `docs: add project guide, security policy, and CI`
-  - `9422d8e` — `ci: update checkout action to v7`
-- Local verification: GCC 14 and Clang 17 both built with `-Werror`; all 5 CTest tests passed under both compilers.
-- Sanitizer verification: all 5 tests passed with AddressSanitizer and UndefinedBehaviorSanitizer.
-- Exercised the maximum supported one-million-iteration run and checked invalid iteration values, negative input, malformed/out-of-range seeds, and unknown arguments.
-- Secret-pattern scan found no matches in the working tree.
-- GitHub Actions run 2 passed on both `ubuntu-latest` and `windows-latest` (configure, build, and test).
-- Confirmed `main` is three commits ahead of the original commit and zero commits behind.
+- Reviewed starter README, CMake configuration, C++ and Python entry points, `.gitignore`, commit history, branches, issues, and pull requests. No issues or pull requests existed.
+- Baseline: starter CMake configure/build and C++ executable succeeded; Python stub ran; no tests or CI workflows existed.
+- Implemented the synthetic C++17 simulation library, CLI, validation, seeded simulation, statistical summaries, table/CSV output, and strict CLI parsing.
+- Made random streams independent per option so option ordering does not change option results.
+- Added standard error, confidence interval for the estimated mean, observed minimum/maximum, and CSV export.
+- Added strict local CSV scenario loading with 64 KiB file and 1 KiB line limits, one-to-twelve option limits, finite-number parsing, and input validation.
+- Added example and malformed scenario fixtures.
+- Added installable CMake package configuration, exported public headers/library, and a separate consumer project using `find_package(PULSE)`.
+- Added cross-platform CI steps for configure, build, CTest, installation, and package-consumer smoke testing.
+- Updated README, PLAN, CHANGELOG, SECURITY, PROGRESS, and `.gitignore`.
+- Previous commits on `main`: `a7041ec`, `a02daba`, `9422d8e`, `43be954`, and `4172df3`.
+- Local verification: 12/12 CTest tests passed with GCC 14, Clang 17, and AddressSanitizer/UndefinedBehaviorSanitizer.
+- Local package verification: separate consumer project found the installed PULSE package, linked `PULSE::pulse_core`, built, and passed its smoke test (1/1).
 
 ## Decisions and constraints
 
 - Only fictional scenario IDs, generic option labels, arbitrary index values, and abstract resource units are used. No clinical rules, medicine/dose data, diagnosis, real patient data, or treatment recommendations are included.
-- The application remains local and dependency-free. No paid service, secret, production resource, visibility, or license setting was changed.
-- The connected GitHub interface supports repository file commits and branch creation but does not expose tag creation. The requested backup tag and release tag are therefore not created; the backup branch preserves the exact starting commit.
-- A normal Git clone was attempted but the execution container could not resolve `github.com`. Remote files were fetched and verified through the authenticated GitHub interface instead.
-- No hosted deployment was configured because this is a local command-line demonstration with synthetic-only behavior. A clinical deployment would be unsafe and outside the established scope.
+- Scenario CSV is read locally only. It is not uploaded or persisted by the application.
+- The application remains dependency-free. No paid service, secret, production resource, visibility, or license setting was changed.
+- The connected GitHub interface supports repository file commits and branch creation but does not expose tag creation. Backup and release tags remain unavailable; the backup branch preserves the original commit.
+- A normal Git clone was attempted but the execution container could not resolve `github.com`. Remote files were inspected through the authenticated GitHub interface.
+- No hosted deployment was configured because this is a local synthetic-only command-line tool.
 
-## Pending work
+## Pending verification
 
-- Create the `backup-before-agent` tag and a release tag when a Git tag creation path is available.
-- Repeat the README build/test steps from a fresh Git clone when outbound network access is available.
-- Check the follow-up CI run triggered by this progress/documentation commit.
+- Check GitHub Actions for the v0.3 commit after push.
+- Create backup and release tags when a Git tag creation path is available.
+- Repeat the documented steps from a fresh clone when outbound network access is available.

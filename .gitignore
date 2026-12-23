@@ -15,6 +15,9 @@ Thumbs.db
 # CMake build output
 /build/
 /cmake-build-*/
+/install/
+/stage/
+/consumer-build/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
@@ -29,7 +32,7 @@ Makefile
 *.a
 *.out
 
-# Python tooling caches (for contributors)
+# Python tooling caches
 __pycache__/
 .pytest_cache/
 .venv/

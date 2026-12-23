@@ -35,3 +35,15 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Install package
+        run: cmake --install build --config Release --prefix stage
+
+      - name: Configure installed-package consumer
+        run: cmake -S tests/consumer -B consumer-build -DCMAKE_PREFIX_PATH=stage -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build installed-package consumer
+        run: cmake --build consumer-build --config Release --parallel
+
+      - name: Test installed-package consumer
+        run: ctest --test-dir consumer-build -C Release --output-on-failure

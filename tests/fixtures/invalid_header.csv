@@ -1,0 +1,4 @@
+scenario,baseline
+synthetic_fixture,50
+option,delta,spread,cost
+fixture_option,2,1,3

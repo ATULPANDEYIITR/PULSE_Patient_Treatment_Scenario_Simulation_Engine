@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0] - 2026-12-23
+
+### Added
+- Strict CSV scenario loading for fictional inputs, with file and line size limits.
+- CLI `--scenario FILE` support and validation of custom scenarios.
+- Example synthetic scenario and invalid-input fixtures.
+- Installable CMake package configuration and version files for `find_package(PULSE)`.
+- External CMake consumer smoke test.
+- Cross-platform CI steps for installation and package consumption.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added

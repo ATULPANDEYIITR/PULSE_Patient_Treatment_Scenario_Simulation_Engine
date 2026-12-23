@@ -43,6 +43,7 @@ struct StrategyResult {
 };
 
 Scenario make_synthetic_demo_scenario();
+Scenario load_scenario_csv(const std::string& path);
 void validate_scenario(const Scenario& scenario);
 void validate_config(const SimulationConfig& config);
 std::vector<StrategyResult> run_simulation(

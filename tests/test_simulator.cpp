@@ -9,6 +9,10 @@
 #include <string>
 #include <vector>
 
+#ifndef PULSE_TEST_DATA_DIR
+#error "PULSE_TEST_DATA_DIR must be defined by CMake"
+#endif
+
 namespace {
 
 void require(const bool condition, const std::string& message) {
@@ -156,6 +160,25 @@ void test_invalid_iteration_counts_are_rejected() {
                    "too many iterations must be rejected");
 }
 
+void test_scenario_csv_loader_and_validation() {
+    const std::string base = PULSE_TEST_DATA_DIR;
+    const pulse::Scenario scenario = pulse::load_scenario_csv(
+        base + "/examples/synthetic_scenario.csv");
+    require(scenario.id == "synthetic_custom_demo", "CSV loader should retain the scenario id");
+    require(scenario.baseline_index == 48.0, "CSV loader should parse the baseline index");
+    require(scenario.strategies.size() == 2, "CSV loader should parse each fictional option");
+    require(scenario.strategies[0].id == "option_delta", "CSV loader should retain option IDs");
+    require_throws([&] { pulse::load_scenario_csv(base + "/tests/fixtures/invalid_header.csv"); },
+                   "invalid CSV headers must be rejected");
+    require_throws([&] { pulse::load_scenario_csv(base + "/tests/fixtures/invalid_number.csv"); },
+                   "invalid numeric values must be rejected");
+    require_throws([&] { pulse::load_scenario_csv(base + "/tests/fixtures/invalid_quoted.csv"); },
+                   "quoted CSV fields must be rejected");
+    require_throws([&] { pulse::load_scenario_csv(""); }, "empty scenario paths must be rejected");
+    require_throws([&] { pulse::load_scenario_csv(base + "/tests/fixtures/does-not-exist.csv"); },
+                   "missing scenario files must be rejected");
+}
+
 void test_table_and_csv_formats_include_statistics() {
     const auto results = pulse::run_simulation(
         pulse::make_synthetic_demo_scenario(), pulse::SimulationConfig{10, 42});
@@ -181,8 +204,9 @@ int main() {
         test_single_iteration_has_zero_estimated_spread();
         test_invalid_scenarios_are_rejected();
         test_invalid_iteration_counts_are_rejected();
+        test_scenario_csv_loader_and_validation();
         test_table_and_csv_formats_include_statistics();
-        std::cout << "All 9 simulator test groups passed.\n";
+        std::cout << "All 10 simulator test groups passed.\n";
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "Test failure: " << error.what() << '\n';

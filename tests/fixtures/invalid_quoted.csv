@@ -1,0 +1,4 @@
+scenario_id,baseline_index
+synthetic_fixture,50
+option_id,expected_delta,variability,resource_units
+"quoted_option",2,1,3

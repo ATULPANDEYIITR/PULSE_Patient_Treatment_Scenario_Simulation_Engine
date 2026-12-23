@@ -19,6 +19,7 @@ namespace {
 struct Arguments {
     std::string command = "demo";
     std::string format = "table";
+    std::string scenario_path;
     pulse::SimulationConfig config;
     bool help = false;
     bool version = false;
@@ -45,6 +46,7 @@ Arguments parse_arguments(const int argc, char* argv[]) {
     bool iterations_seen = false;
     bool seed_seen = false;
     bool format_seen = false;
+    bool scenario_seen = false;
 
     for (int index = 1; index < argc; ++index) {
         const std::string_view argument(argv[index]);
@@ -58,7 +60,7 @@ Arguments parse_arguments(const int argc, char* argv[]) {
             }
             arguments.command = std::string(argument);
             command_seen = true;
-        } else if (argument == "--iterations" || argument == "--seed" || argument == "--format") {
+        } else if (argument == "--iterations" || argument == "--seed" || argument == "--format" || argument == "--scenario") {
             if (index + 1 >= argc) {
                 throw std::invalid_argument(std::string(argument) + " requires a value.");
             }
@@ -84,7 +86,7 @@ Arguments parse_arguments(const int argc, char* argv[]) {
                     throw std::invalid_argument("seed must be between 0 and 4294967295.");
                 }
                 arguments.config.seed = static_cast<std::uint32_t>(value);
-            } else {
+            } else if (argument == "--format") {
                 if (format_seen) {
                     throw std::invalid_argument("--format may only be supplied once.");
                 }
@@ -93,6 +95,15 @@ Arguments parse_arguments(const int argc, char* argv[]) {
                     throw std::invalid_argument("--format must be either 'table' or 'csv'.");
                 }
                 arguments.format = std::string(value_text);
+            } else {
+                if (scenario_seen) {
+                    throw std::invalid_argument("--scenario may only be supplied once.");
+                }
+                scenario_seen = true;
+                if (value_text.empty()) {
+                    throw std::invalid_argument("--scenario requires a non-empty file path.");
+                }
+                arguments.scenario_path = std::string(value_text);
             }
         } else {
             throw std::invalid_argument("unknown argument: " + std::string(argument));
@@ -105,7 +116,7 @@ void print_help(const char* executable) {
     std::cout
         << "PULSE synthetic scenario simulation engine " << PULSE_VERSION << "\n\n"
         << "Usage:\n"
-        << "  " << executable << " [demo] [--iterations N] [--seed N] [--format table|csv]\n"
+        << "  " << executable << " [demo] [--iterations N] [--seed N] [--format table|csv] [--scenario FILE]\n"
         << "  " << executable << " validate\n"
         << "  " << executable << " --help\n"
         << "  " << executable << " --version\n\n"
@@ -116,6 +127,7 @@ void print_help(const char* executable) {
         << "  --iterations N  Samples per option (1-1000000; default 10000).\n"
         << "  --seed N        Reproducible base seed (0-4294967295; default 42).\n"
         << "  --format VALUE  Output format: table (default) or csv.\n"
+        << "  --scenario FILE Load a fictional scenario from the documented CSV format.\n"
         << "  --help, -h      Show this help.\n"
         << "  --version       Show version information.\n\n"
         << "This software uses synthetic values only. It is not a medical device and\n"
@@ -136,7 +148,9 @@ int main(const int argc, char* argv[]) {
             return 0;
         }
 
-        const pulse::Scenario scenario = pulse::make_synthetic_demo_scenario();
+        const pulse::Scenario scenario = arguments.scenario_path.empty()
+            ? pulse::make_synthetic_demo_scenario()
+            : pulse::load_scenario_csv(arguments.scenario_path);
         pulse::validate_scenario(scenario);
         pulse::validate_config(arguments.config);
 

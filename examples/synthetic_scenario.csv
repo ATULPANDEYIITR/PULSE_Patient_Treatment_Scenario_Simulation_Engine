@@ -1,0 +1,6 @@
+# Fictional scenario values only. Do not enter patient information.
+scenario_id,baseline_index
+synthetic_custom_demo,48.0
+option_id,expected_delta,variability,resource_units
+option_delta,3.0,2.0,5.0
+option_echo,1.5,1.0,2.5
