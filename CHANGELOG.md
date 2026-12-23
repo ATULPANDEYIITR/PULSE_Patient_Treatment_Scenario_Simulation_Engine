@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1] - 2026-12-23
+
+### Fixed
+- Enforced scenario CSV file-size and line-size limits during byte-by-byte reads, before oversized lines can be allocated.
+- Added regression coverage for oversized files and lines.
+- Corrected the CI package-consumer search path to use the absolute workspace install prefix.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added

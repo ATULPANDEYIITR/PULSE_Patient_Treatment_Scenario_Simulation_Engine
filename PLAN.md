@@ -13,27 +13,27 @@ Build a deterministic, testable C++17 engine for exploring fictional scenario st
 - [x] Make option-specific seeded runs reproducible and independent of option ordering.
 - [x] Provide table and CSV simulation output with clearly described statistics.
 - [x] Load bounded user-supplied synthetic scenario CSV files with strict parsing and validation.
+- [x] Enforce file and line-size limits while reading scenario input.
 - [x] Add unit, CLI integration, and installed-package consumer tests.
 - [x] Export the library, headers, and CMake package configuration.
-- [x] Pass hosted CI on Ubuntu and Windows for the v0.2 baseline.
+- [x] Pass hosted CI on Ubuntu and Windows, including installed-package consumer checks.
 - [x] Document architecture, build, execution, scenario format, installation, security, and troubleshooting.
-- [ ] Verify the latest v0.3 CI workflow on Ubuntu and Windows.
 - [ ] Create and push the requested `backup-before-agent` Git tag (the available GitHub connector does not expose tag creation; the backup branch is present).
-- [ ] Run a fresh network clone and repeat the README procedure (the execution environment cannot resolve github.com).
+- [ ] Run a separate local fresh clone and repeat the README procedure (the execution container cannot resolve github.com; GitHub Actions does checkout the repository).
 
 ## Milestones
 
 1. **Core engine:** scenario model, validation, reproducible simulation, CLI, and tests.
 2. **Engineering quality:** compiler warnings, CTest, installable CMake package, and cross-platform CI.
-3. **Scenario input:** strict local CSV parsing with bounded input sizes and no patient-data support.
+3. **Scenario input:** strict local CSV parsing with bounded reads and no patient-data support.
 4. **Documentation:** setup, usage, limits, security, changelog, and progress records.
-5. **External verification:** latest hosted CI, fresh clone, and Git tags when the required access path is available.
+5. **External verification:** tags and a separate local clone when the required access path is available.
 
 ## Technical decisions
 
 - C++17 and CMake are retained from the starter repository.
 - The application uses only the C++ standard library. No third-party runtime dependencies are needed.
 - Each option uses an independent seeded pseudorandom stream derived from the option identifier and base seed.
-- Scenario CSV is deliberately unquoted and strict, with file, line, and option-count limits.
+- Scenario CSV is deliberately unquoted and strict, with byte-by-byte file, line, and option-count limits.
 - The application remains local. No network client, patient data store, telemetry, clinical model, or hosted service is included.
 - Simulation outputs are descriptive only. The program does not rank options or recommend an option.

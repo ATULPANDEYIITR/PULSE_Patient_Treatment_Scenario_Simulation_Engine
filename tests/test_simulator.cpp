@@ -1,12 +1,16 @@
 #include "pulse/simulator.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #ifndef PULSE_TEST_DATA_DIR
@@ -31,6 +35,22 @@ void require_throws(Function function, const std::string& message) {
     }
     require(threw, message);
 }
+
+class TemporaryCsvFile {
+public:
+    explicit TemporaryCsvFile(const std::string& suffix) {
+        const auto ticks = std::chrono::steady_clock::now().time_since_epoch().count();
+        path_ = std::filesystem::temp_directory_path() /
+                ("pulse-test-" + std::to_string(ticks) + "-" + suffix + ".csv");
+    }
+    ~TemporaryCsvFile() {
+        std::error_code error;
+        std::filesystem::remove(path_, error);
+    }
+    const std::filesystem::path& path() const { return path_; }
+private:
+    std::filesystem::path path_;
+};
 
 const pulse::StrategyResult& find_result(
     const std::vector<pulse::StrategyResult>& results,
@@ -179,6 +199,27 @@ void test_scenario_csv_loader_and_validation() {
                    "missing scenario files must be rejected");
 }
 
+void test_scenario_csv_loader_enforces_input_limits() {
+    TemporaryCsvFile oversized_line("oversized-line");
+    {
+        std::ofstream output(oversized_line.path(), std::ios::binary);
+        require(static_cast<bool>(output), "temporary line-limit fixture should open");
+        output << std::string(1025U, 'x') << '\n';
+    }
+    require_throws([&] { pulse::load_scenario_csv(oversized_line.path().string()); },
+                   "scenario lines above 1024 bytes must be rejected");
+
+    TemporaryCsvFile oversized_file("oversized-file");
+    {
+        std::ofstream output(oversized_file.path(), std::ios::binary);
+        require(static_cast<bool>(output), "temporary file-limit fixture should open");
+        const std::string comment_line = "#" + std::string(1023U, 'x') + "\n";
+        for (std::size_t index = 0; index < 65U; ++index) output << comment_line;
+    }
+    require_throws([&] { pulse::load_scenario_csv(oversized_file.path().string()); },
+                   "scenario files above 64 KiB must be rejected");
+}
+
 void test_table_and_csv_formats_include_statistics() {
     const auto results = pulse::run_simulation(
         pulse::make_synthetic_demo_scenario(), pulse::SimulationConfig{10, 42});
@@ -205,8 +246,9 @@ int main() {
         test_invalid_scenarios_are_rejected();
         test_invalid_iteration_counts_are_rejected();
         test_scenario_csv_loader_and_validation();
+        test_scenario_csv_loader_enforces_input_limits();
         test_table_and_csv_formats_include_statistics();
-        std::cout << "All 10 simulator test groups passed.\n";
+        std::cout << "All 11 simulator test groups passed.\n";
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "Test failure: " << error.what() << '\n';

@@ -103,7 +103,7 @@ option_delta,3.0,2.0,5.0
 option_echo,1.5,1.0,2.5
 ```
 
-Blank lines and comment lines beginning with `#` are allowed. Headers are case-sensitive. IDs may contain only ASCII letters, digits, underscores, and hyphens. The reader enforces a 64 KiB file limit, a 1 KiB line limit, one to twelve unique option IDs, and the same finite numeric ranges used by the library:
+Blank lines and comment lines beginning with `#` are allowed. Headers are case-sensitive. IDs may contain only ASCII letters, digits, underscores, and hyphens. The reader enforces the 64 KiB file limit and 1 KiB line limit while consuming input, rejecting oversized content before an unbounded line allocation. It also enforces one to twelve unique option IDs and the same finite numeric ranges used by the library:
 
 - Baseline index: 0 to 100.
 - Expected delta: -100 to 100.
