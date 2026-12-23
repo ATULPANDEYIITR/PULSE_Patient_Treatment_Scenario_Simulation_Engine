@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <iomanip>
+#include <limits>
 #include <random>
 #include <set>
 #include <sstream>
@@ -33,15 +35,40 @@ bool is_finite_in_range(const double value, const double minimum, const double m
     return std::isfinite(value) && value >= minimum && value <= maximum;
 }
 
+std::uint64_t stable_identifier_hash(const std::string& identifier) {
+    // FNV-1a 64-bit: stable across processes and standard-library implementations.
+    std::uint64_t hash = 14695981039346656037ULL;
+    for (const unsigned char character : identifier) {
+        hash ^= static_cast<std::uint64_t>(character);
+        hash *= 1099511628211ULL;
+    }
+    return hash;
+}
+
+std::mt19937 make_strategy_generator(
+    const std::uint32_t base_seed,
+    const std::string& strategy_id) {
+    const std::uint64_t identifier_hash = stable_identifier_hash(strategy_id);
+    std::seed_seq seed_sequence{
+        base_seed,
+        static_cast<std::uint32_t>(identifier_hash & 0xFFFFFFFFULL),
+        static_cast<std::uint32_t>(identifier_hash >> 32U)};
+    return std::mt19937(seed_sequence);
+}
+
 StrategyResult simulate_strategy(
     const Scenario& scenario,
     const Strategy& strategy,
-    const SimulationConfig& config,
-    std::mt19937& generator) {
-    std::normal_distribution<double> noise(0.0,
+    const SimulationConfig& config) {
+    std::mt19937 generator = make_strategy_generator(config.seed, strategy.id);
+    std::normal_distribution<double> noise(
+        0.0,
         strategy.variability == 0.0 ? 1.0 : strategy.variability);
+
     double mean = 0.0;
     double sum_squared_deviations = 0.0;
+    double minimum = std::numeric_limits<double>::max();
+    double maximum = std::numeric_limits<double>::lowest();
 
     for (std::size_t index = 1; index <= config.iterations; ++index) {
         const double variation = strategy.variability == 0.0 ? 0.0 : noise(generator);
@@ -49,6 +76,9 @@ StrategyResult simulate_strategy(
             scenario.baseline_index + strategy.expected_delta + variation,
             0.0,
             100.0);
+
+        minimum = std::min(minimum, simulated_index);
+        maximum = std::max(maximum, simulated_index);
 
         const double delta = simulated_index - mean;
         mean += delta / static_cast<double>(index);
@@ -60,15 +90,19 @@ StrategyResult simulate_strategy(
         ? sum_squared_deviations / static_cast<double>(config.iterations - 1)
         : 0.0;
     const double standard_deviation = std::sqrt(std::max(0.0, variance));
-    const double margin = 1.96 * standard_deviation /
-                          std::sqrt(static_cast<double>(config.iterations));
+    const double standard_error = standard_deviation /
+                                  std::sqrt(static_cast<double>(config.iterations));
+    const double margin = 1.96 * standard_error;
 
     return StrategyResult{
         strategy.id,
         mean,
         standard_deviation,
+        standard_error,
         std::max(0.0, mean - margin),
         std::min(100.0, mean + margin),
+        minimum,
+        maximum,
         strategy.resource_units,
         config.iterations};
 }
@@ -93,7 +127,7 @@ void validate_scenario(const Scenario& scenario) {
     if (!is_finite_in_range(scenario.baseline_index, 0.0, 100.0)) {
         throw std::invalid_argument("baseline index must be finite and between 0 and 100.");
     }
-    if (scenario.strategies.empty() || scenario.strategies.size() > 12) {
+    if (scenario.strategies.empty() || scenario.strategies.size() > kMaxStrategies) {
         throw std::invalid_argument("scenario must contain between 1 and 12 options.");
     }
 
@@ -129,11 +163,10 @@ std::vector<StrategyResult> run_simulation(
     validate_scenario(scenario);
     validate_config(config);
 
-    std::mt19937 generator(config.seed);
     std::vector<StrategyResult> results;
     results.reserve(scenario.strategies.size());
     for (const Strategy& strategy : scenario.strategies) {
-        results.push_back(simulate_strategy(scenario, strategy, config, generator));
+        results.push_back(simulate_strategy(scenario, strategy, config));
     }
     return results;
 }
@@ -144,17 +177,43 @@ std::string format_results(const std::vector<StrategyResult>& results) {
     output << std::left << std::setw(18) << "Option"
            << std::right << std::setw(12) << "Mean index"
            << std::setw(12) << "Std. dev."
-           << std::setw(25) << "95% interval"
+           << std::setw(12) << "Std. error"
+           << std::setw(27) << "95% CI for mean"
+           << std::setw(12) << "Minimum"
+           << std::setw(12) << "Maximum"
            << std::setw(15) << "Resource units" << '\n';
-    output << std::string(82, '-') << '\n';
+    output << std::string(120, '-') << '\n';
 
     for (const StrategyResult& result : results) {
         output << std::left << std::setw(18) << result.strategy_id
                << std::right << std::setw(12) << result.mean_index
                << std::setw(12) << result.standard_deviation
-               << std::setw(11) << result.confidence_interval_low
-               << " - " << std::setw(10) << result.confidence_interval_high
+               << std::setw(12) << result.standard_error
+               << std::setw(13) << result.confidence_interval_low
+               << " - " << std::setw(12) << result.confidence_interval_high
+               << std::setw(12) << result.minimum_index
+               << std::setw(12) << result.maximum_index
                << std::setw(15) << result.mean_resource_units << '\n';
+    }
+    return output.str();
+}
+
+std::string format_results_csv(const std::vector<StrategyResult>& results) {
+    std::ostringstream output;
+    output << "option,iterations,mean_index,standard_deviation,standard_error,"
+              "mean_ci_95_low,mean_ci_95_high,minimum_index,maximum_index,resource_units\n";
+    output << std::fixed << std::setprecision(6);
+    for (const StrategyResult& result : results) {
+        output << result.strategy_id << ','
+               << result.iterations << ','
+               << result.mean_index << ','
+               << result.standard_deviation << ','
+               << result.standard_error << ','
+               << result.confidence_interval_low << ','
+               << result.confidence_interval_high << ','
+               << result.minimum_index << ','
+               << result.maximum_index << ','
+               << result.mean_resource_units << '\n';
     }
     return output.str();
 }

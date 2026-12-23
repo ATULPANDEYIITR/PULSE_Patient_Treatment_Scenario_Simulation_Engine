@@ -9,6 +9,7 @@
 namespace pulse {
 
 constexpr std::size_t kMaxIterations = 1'000'000;
+constexpr std::size_t kMaxStrategies = 12;
 
 struct Strategy {
     std::string id;
@@ -32,8 +33,11 @@ struct StrategyResult {
     std::string strategy_id;
     double mean_index = 0.0;
     double standard_deviation = 0.0;
+    double standard_error = 0.0;
     double confidence_interval_low = 0.0;
     double confidence_interval_high = 0.0;
+    double minimum_index = 0.0;
+    double maximum_index = 0.0;
     double mean_resource_units = 0.0;
     std::size_t iterations = 0;
 };
@@ -45,6 +49,7 @@ std::vector<StrategyResult> run_simulation(
     const Scenario& scenario,
     const SimulationConfig& config);
 std::string format_results(const std::vector<StrategyResult>& results);
+std::string format_results_csv(const std::vector<StrategyResult>& results);
 
 }  // namespace pulse
 

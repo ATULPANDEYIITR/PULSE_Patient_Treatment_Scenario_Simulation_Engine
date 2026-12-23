@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0] - 2026-12-23
+
+### Added
+- Independent deterministic random streams per option, so option ordering does not change results.
+- CSV output mode for downstream analysis.
+- Standard error, observed minimum, and observed maximum statistics.
+- CLI version reporting and duplicate-option rejection.
+- Installable CMake library, public headers, and exported targets.
+- Expanded validation and CLI integration tests.
+
+### Changed
+- Clarified that the approximate 95% interval describes uncertainty around the simulated mean, not individual outcomes.
+- Promoted compiler warnings to errors in supported build configurations.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
