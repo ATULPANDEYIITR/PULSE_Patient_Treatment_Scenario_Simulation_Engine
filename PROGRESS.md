@@ -18,10 +18,11 @@
 - Fixed the hosted consumer configure path to use an absolute workspace installation prefix.
 - Added regression tests proving oversized line and file inputs are rejected.
 - Updated README, PLAN, CHANGELOG, SECURITY, PROGRESS, and `.gitignore`.
-- Commits on `main` include `a7041ec`, `a02daba`, `9422d8e`, `43be954`, `4172df3`, `52e0343`, and `209b0ac`.
-- Local v0.3.1 verification: all 12 CTest tests passed with GCC 14, Clang 17, and AddressSanitizer/UndefinedBehaviorSanitizer.
+- Commits on `main` include `a7041ec`, `a02daba`, `9422d8e`, `43be954`, `4172df3`, `52e0343`, `209b0ac`, and `e60db48`.
+- Local verification: all 12 CTest tests passed with GCC 14, Clang 17, and AddressSanitizer/UndefinedBehaviorSanitizer.
 - Local package verification: separate consumer project found the installed PULSE package, linked `PULSE::pulse_core`, built, and passed its smoke test (1/1).
-- Hosted CI run `51230147010` passed on Ubuntu and Windows, including configure, build, all 12 CTest tests, install, and installed-package consumer configure/build/test.
+- Hosted CI run `51230147010` passed on Ubuntu and Windows for the absolute install-prefix correction.
+- Hosted CI run `51230623253` passed on Ubuntu and Windows for commit `e60db48`, including fresh checkout, configure, build, all 12 CTest tests, install, and installed-package consumer configure/build/test.
 
 ## Decisions and constraints
 
@@ -29,11 +30,9 @@
 - Scenario CSV is read locally only. It is not uploaded or persisted by the application.
 - The application remains dependency-free. No paid service, secret, production resource, visibility, or license setting was changed.
 - The connected GitHub interface supports repository file commits and branch creation but does not expose tag creation. Backup and release tags remain unavailable; the backup branch preserves the original commit.
-- A normal Git clone was attempted but the execution container could not resolve `github.com`. GitHub Actions successfully checked out the repository for hosted builds; a separate local fresh clone remains unavailable.
+- A normal local Git clone was attempted but the execution container could not resolve `github.com`. GitHub Actions performed a fresh repository checkout and ran the full build/test/install pipeline on both hosted platforms.
 - No hosted deployment was configured because this is a local synthetic-only command-line tool.
 
-## Pending verification
+## Pending work
 
-- Verify the v0.3.1 patch commit's hosted CI workflow.
-- Create backup and release tags when a Git tag creation path is available.
-- Repeat the documented steps from a separate local clone when outbound network access is available.
+- Create the requested backup tag and a release tag when a Git tag creation path is available.
