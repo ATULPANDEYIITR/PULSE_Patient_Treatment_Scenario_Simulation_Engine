@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.2] - 2026-12-23
+
+### Fixed
+- Aligned the standalone CLI version fallback with the CMake project version.
+- Made table and CSV decimal formatting independent of the process-wide locale.
+- Expanded parser compatibility coverage for UTF-8 BOM, CRLF line endings, and files without a final newline.
+- Added regression checks for the documented standard-error and confidence-interval formulas, seed sensitivity, and duplicate/out-of-range CLI arguments.
+- Added an exact CLI version assertion to CTest.
+
 ## [0.3.1] - 2026-12-23
 
 ### Fixed

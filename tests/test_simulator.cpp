@@ -8,6 +8,7 @@
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <locale>
 #include <stdexcept>
 #include <string>
 #include <system_error>
@@ -35,6 +36,11 @@ void require_throws(Function function, const std::string& message) {
     }
     require(threw, message);
 }
+
+class CommaDecimalFacet final : public std::numpunct<char> {
+protected:
+    char do_decimal_point() const override { return ','; }
+};
 
 class TemporaryCsvFile {
 public:
@@ -86,6 +92,20 @@ void test_results_are_reproducible() {
     }
 }
 
+void test_different_seeds_change_sampled_results() {
+    const pulse::Scenario scenario = pulse::make_synthetic_demo_scenario();
+    const auto first = pulse::run_simulation(scenario, pulse::SimulationConfig{2'000, 1234});
+    const auto second = pulse::run_simulation(scenario, pulse::SimulationConfig{2'000, 4321});
+    bool any_mean_changed = false;
+    for (const auto& result : first) {
+        if (result.mean_index != find_result(second, result.strategy_id).mean_index) {
+            any_mean_changed = true;
+            break;
+        }
+    }
+    require(any_mean_changed, "changing the seed should change at least one sampled mean");
+}
+
 void test_option_results_do_not_depend_on_vector_order() {
     pulse::Scenario original = pulse::make_synthetic_demo_scenario();
     pulse::Scenario reversed = original;
@@ -115,6 +135,16 @@ void test_results_stay_in_valid_bounds_and_report_ranges() {
     require(results.front().confidence_interval_low >= 0.0, "interval lower bound should be non-negative");
     require(results.front().confidence_interval_high <= 100.0, "interval upper bound should not exceed 100");
     require(results.front().standard_error >= 0.0, "standard error should be non-negative");
+    const double expected_standard_error =
+        results.front().standard_deviation / std::sqrt(250.0);
+    require(std::abs(results.front().standard_error - expected_standard_error) < 1e-12,
+            "standard error should equal sample deviation divided by sqrt(iterations)");
+    require(std::abs(results.front().confidence_interval_low -
+                     std::max(0.0, results.front().mean_index - 1.96 * expected_standard_error)) < 1e-12,
+            "lower mean interval should use the documented normal approximation");
+    require(std::abs(results.front().confidence_interval_high -
+                     std::min(100.0, results.front().mean_index + 1.96 * expected_standard_error)) < 1e-12,
+            "upper mean interval should use the documented normal approximation");
 }
 
 void test_zero_variability_is_deterministic() {
@@ -199,6 +229,39 @@ void test_scenario_csv_loader_and_validation() {
                    "missing scenario files must be rejected");
 }
 
+void test_scenario_csv_loader_accepts_bom_crlf_and_missing_final_newline() {
+    TemporaryCsvFile compatible_file("bom-crlf");
+    {
+        std::ofstream output(compatible_file.path(), std::ios::binary);
+        require(static_cast<bool>(output), "BOM/CRLF fixture should open");
+        output << "\xEF\xBB\xBF"
+               << "scenario_id,baseline_index\r\n"
+               << "portable_fixture,50\r\n"
+               << "option_id,expected_delta,variability,resource_units\r\n"
+               << "portable_option,2,1,3";
+    }
+    const pulse::Scenario scenario = pulse::load_scenario_csv(compatible_file.path().string());
+    require(scenario.id == "portable_fixture", "UTF-8 BOM should be accepted");
+    require(scenario.strategies.size() == 1U, "CRLF fixture should parse one option");
+    require(scenario.strategies.front().id == "portable_option",
+            "final row without a newline should be parsed");
+}
+
+void test_csv_output_uses_locale_independent_decimal_separator() {
+    const std::locale previous = std::locale();
+    std::locale::global(std::locale(previous, new CommaDecimalFacet()));
+    const auto results = pulse::run_simulation(
+        pulse::Scenario{"locale_case", 20.0, {{"locale_option", 5.0, 0.0, 2.0}}},
+        pulse::SimulationConfig{3, 7});
+    const std::string csv = pulse::format_results_csv(results);
+    const std::string table = pulse::format_results(results);
+    std::locale::global(previous);
+    require(csv.find("25.000000") != std::string::npos,
+            "CSV decimals should use a period with a comma-decimal global locale");
+    require(table.find("25.00") != std::string::npos,
+            "table decimals should use a period with a comma-decimal global locale");
+}
+
 void test_scenario_csv_loader_enforces_input_limits() {
     TemporaryCsvFile oversized_line("oversized-line");
     {
@@ -239,6 +302,7 @@ int main() {
     try {
         test_default_scenario_is_valid();
         test_results_are_reproducible();
+        test_different_seeds_change_sampled_results();
         test_option_results_do_not_depend_on_vector_order();
         test_results_stay_in_valid_bounds_and_report_ranges();
         test_zero_variability_is_deterministic();
@@ -246,9 +310,11 @@ int main() {
         test_invalid_scenarios_are_rejected();
         test_invalid_iteration_counts_are_rejected();
         test_scenario_csv_loader_and_validation();
+        test_scenario_csv_loader_accepts_bom_crlf_and_missing_final_newline();
         test_scenario_csv_loader_enforces_input_limits();
+        test_csv_output_uses_locale_independent_decimal_separator();
         test_table_and_csv_formats_include_statistics();
-        std::cout << "All 11 simulator test groups passed.\n";
+        std::cout << "All 14 simulator test groups passed.\n";
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "Test failure: " << error.what() << '\n';

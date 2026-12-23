@@ -11,7 +11,7 @@
 #include <vector>
 
 #ifndef PULSE_VERSION
-#define PULSE_VERSION "0.2.0"
+#define PULSE_VERSION "0.3.2"
 #endif
 
 namespace {
@@ -122,7 +122,7 @@ void print_help(const char* executable) {
         << "  " << executable << " --version\n\n"
         << "Commands:\n"
         << "  demo       Run the built-in fictional demonstration (default).\n"
-        << "  validate   Validate the built-in demonstration scenario and defaults.\n\n"
+        << "  validate   Validate the built-in or supplied scenario and settings.\n\n"
         << "Options:\n"
         << "  --iterations N  Samples per option (1-1000000; default 10000).\n"
         << "  --seed N        Reproducible base seed (0-4294967295; default 42).\n"

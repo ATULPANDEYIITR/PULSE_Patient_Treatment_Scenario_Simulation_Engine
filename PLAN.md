@@ -14,20 +14,15 @@ Build a deterministic, testable C++17 engine for exploring fictional scenario st
 - [x] Provide table and CSV simulation output with clearly described statistics.
 - [x] Load bounded user-supplied synthetic scenario CSV files with strict parsing and validation.
 - [x] Enforce file and line-size limits while reading scenario input.
+- [x] Support UTF-8 BOM, CRLF, and final lines without a trailing newline.
+- [x] Keep numeric table/CSV output independent of process locale.
+- [x] Verify statistical formulas and seed sensitivity with regression tests.
 - [x] Add unit, CLI integration, and installed-package consumer tests.
 - [x] Export the library, headers, and CMake package configuration.
 - [x] Pass hosted CI on Ubuntu and Windows, including installed-package consumer checks.
 - [x] Document architecture, build, execution, scenario format, installation, security, and troubleshooting.
-- [x] Run a fresh hosted checkout and complete the build, tests, installation, and consumer workflow on Ubuntu and Windows.
+- [ ] Verify the latest v0.3.2 CI workflow on Ubuntu and Windows.
 - [ ] Create and push the requested `backup-before-agent` Git tag (the available GitHub connector does not expose tag creation; the backup branch is present).
-
-## Milestones
-
-1. **Core engine:** scenario model, validation, reproducible simulation, CLI, and tests.
-2. **Engineering quality:** compiler warnings, CTest, installable CMake package, and cross-platform CI.
-3. **Scenario input:** strict local CSV parsing with bounded reads and no patient-data support.
-4. **Documentation:** setup, usage, limits, security, changelog, and progress records.
-5. **External administration:** create backup and release tags when a Git tag creation path is available.
 
 ## Technical decisions
 
@@ -35,5 +30,6 @@ Build a deterministic, testable C++17 engine for exploring fictional scenario st
 - The application uses only the C++ standard library. No third-party runtime dependencies are needed.
 - Each option uses an independent seeded pseudorandom stream derived from the option identifier and base seed.
 - Scenario CSV is deliberately unquoted and strict, with byte-by-byte file, line, and option-count limits.
+- Output uses the classic C++ locale so numeric CSV columns always use a decimal period.
 - The application remains local. No network client, patient data store, telemetry, clinical model, or hosted service is included.
 - Simulation outputs are descriptive only. The program does not rank options or recommend an option.

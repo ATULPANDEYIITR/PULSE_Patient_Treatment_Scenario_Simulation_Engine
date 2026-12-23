@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iomanip>
 #include <limits>
+#include <locale>
 #include <random>
 #include <set>
 #include <sstream>
@@ -173,6 +174,7 @@ std::vector<StrategyResult> run_simulation(
 
 std::string format_results(const std::vector<StrategyResult>& results) {
     std::ostringstream output;
+    output.imbue(std::locale::classic());
     output << std::fixed << std::setprecision(2);
     output << std::left << std::setw(18) << "Option"
            << std::right << std::setw(12) << "Mean index"
@@ -200,6 +202,7 @@ std::string format_results(const std::vector<StrategyResult>& results) {
 
 std::string format_results_csv(const std::vector<StrategyResult>& results) {
     std::ostringstream output;
+    output.imbue(std::locale::classic());
     output << "option,iterations,mean_index,standard_deviation,standard_error,"
               "mean_ci_95_low,mean_ci_95_high,minimum_index,maximum_index,resource_units\n";
     output << std::fixed << std::setprecision(6);

@@ -89,7 +89,7 @@ Running `pulse` without a command is equivalent to `pulse demo`.
 | `--version` | Print application version | - |
 | `--help`, `-h` | Print usage information | - |
 
-Each option receives a deterministic pseudorandom stream derived from the base seed and its identifier. Reordering options therefore does not change an option's results. With the same binary, inputs, and seed, a run is repeatable on the same standard-library implementation. Exact random sequences are not guaranteed to match across different C++ standard-library implementations.
+Each option receives a deterministic pseudorandom stream derived from the base seed and its identifier. Reordering options therefore does not change an option's results. Changing the seed changes the sampled streams. With the same binary, inputs, and seed, a run is repeatable on the same standard-library implementation. Exact random sequences are not guaranteed to match across different C++ standard-library implementations.
 
 ## Scenario CSV format
 
@@ -103,7 +103,7 @@ option_delta,3.0,2.0,5.0
 option_echo,1.5,1.0,2.5
 ```
 
-Blank lines and comment lines beginning with `#` are allowed. Headers are case-sensitive. IDs may contain only ASCII letters, digits, underscores, and hyphens. The reader enforces the 64 KiB file limit and 1 KiB line limit while consuming input, rejecting oversized content before an unbounded line allocation. It also enforces one to twelve unique option IDs and the same finite numeric ranges used by the library:
+Blank lines and comment lines beginning with `#` are allowed. UTF-8 files with a byte-order mark, Windows CRLF line endings, and a final row without a trailing newline are supported. Headers are case-sensitive. IDs may contain only ASCII letters, digits, underscores, and hyphens. The reader enforces the 64 KiB file limit and 1 KiB line limit while consuming input, rejecting oversized content before an unbounded line allocation. It also enforces one to twelve unique option IDs and the same finite numeric ranges used by the library:
 
 - Baseline index: 0 to 100.
 - Expected delta: -100 to 100.
@@ -134,7 +134,7 @@ ctest --test-dir build --output-on-failure
 
 On Windows, use `ctest --test-dir build -C Release --output-on-failure`.
 
-CTest covers scenario validation and CSV parsing, reproducibility, option-order independence, bounded results, deterministic options, single-iteration behavior, table/CSV output, CLI help/version, custom scenario execution, and invalid arguments.
+CTest covers scenario validation and CSV parsing, BOM/CRLF compatibility, bounded reads, reproducibility and seed sensitivity, option-order independence, statistical formulas, locale-independent formatting, table/CSV output, CLI help/version, custom scenario execution, installed package consumption, and invalid arguments.
 
 ## Install
 
