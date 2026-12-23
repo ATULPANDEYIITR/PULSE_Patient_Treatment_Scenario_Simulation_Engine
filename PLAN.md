@@ -19,9 +19,11 @@ Build a deterministic, testable C++17 engine for exploring fictional scenario st
 - [x] Verify statistical formulas and seed sensitivity with regression tests.
 - [x] Add unit, CLI integration, and installed-package consumer tests.
 - [x] Export the library, headers, and CMake package configuration.
-- [x] Pass hosted CI on Ubuntu and Windows, including installed-package consumer checks.
+- [x] Pass all 16 hosted CTest cases on Ubuntu and Windows.
+- [x] Pass installed-package consumer configure, build, and test on Ubuntu and Windows.
+- [x] Verify CLI version output matches the CMake project version.
 - [x] Document architecture, build, execution, scenario format, installation, security, and troubleshooting.
-- [ ] Verify the latest v0.3.2 CI workflow on Ubuntu and Windows.
+- [x] Run fresh hosted checkouts and complete build, test, installation, and consumer workflows on Ubuntu and Windows.
 - [ ] Create and push the requested `backup-before-agent` Git tag (the available GitHub connector does not expose tag creation; the backup branch is present).
 
 ## Technical decisions
