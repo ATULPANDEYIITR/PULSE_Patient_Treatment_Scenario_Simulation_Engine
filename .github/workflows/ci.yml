@@ -40,7 +40,7 @@ jobs:
         run: cmake --install build --config Release --prefix stage
 
       - name: Configure installed-package consumer
-        run: cmake -S tests/consumer -B consumer-build -DCMAKE_PREFIX_PATH=stage -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S tests/consumer -B consumer-build -DCMAKE_PREFIX_PATH="${{ github.workspace }}/stage" -DCMAKE_BUILD_TYPE=Release
 
       - name: Build installed-package consumer
         run: cmake --build consumer-build --config Release --parallel
