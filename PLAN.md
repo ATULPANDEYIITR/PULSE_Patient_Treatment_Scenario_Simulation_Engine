@@ -10,20 +10,21 @@ Build a deterministic, testable C++17 engine for exploring fictional patient-tre
 - [x] Define and document a synthetic-only scope and explicit clinical-use restrictions.
 - [x] Provide a dependency-free C++17 simulation library and command-line interface.
 - [x] Validate identifiers, numeric ranges, option counts, seeds, and iteration limits.
-- [x] Make seeded runs reproducible and bound simulated indices to the documented range.
+- [x] Make seeded runs reproducible and bound simulated output to the documented range.
 - [x] Add unit and command-line integration tests.
 - [x] Add cross-platform GitHub Actions build and test automation.
-- [x] Document architecture, build, execution, configuration, and troubleshooting.
+- [x] Pass hosted CI on Ubuntu and Windows.
+- [x] Document architecture, build, execution, configuration, deployment scope, security, and troubleshooting.
+- [x] Keep this release local and synthetic-only; hosted clinical deployment is intentionally out of scope.
 - [ ] Create and push the requested `backup-before-agent` Git tag (the available GitHub connector does not expose tag creation; the backup branch is present).
-- [ ] Run a fresh network clone and verify hosted CI (outbound GitHub access is unavailable in this execution environment).
-- [ ] Deploy a hosted clinical service (intentionally out of scope; the project is a local synthetic simulator and has no safe clinical deployment basis).
+- [ ] Run a fresh network clone and repeat the README procedure (the execution environment cannot resolve github.com).
 
 ## Milestones
 
 1. **Core engine:** typed scenario model, validation, reproducible simulation, CLI, and tests.
-2. **Engineering quality:** compiler warnings, CTest integration, CI, and repository hygiene.
+2. **Engineering quality:** compiler warnings, CTest integration, cross-platform CI, and repository hygiene.
 3. **Documentation:** setup, usage, limitations, security, changelog, and session progress.
-4. **External verification:** fresh clone, hosted CI confirmation, release tag, and any future deployment only after appropriate non-clinical requirements are defined.
+4. **External verification:** fresh clone and backup/release tags when the required network and Git tag operation are available.
 
 ## Technical decisions
 
